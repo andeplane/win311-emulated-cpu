@@ -4,7 +4,9 @@ Boot an emulated PC from its BIOS in a desktop browser. [v86](https://github.com
 
 **A fresh clone boots MS-DOS.** Load a local Windows image to run the native Windows desktop. The Windows build targets **Windows 3.1 (3.10)** despite the repository name. The original CD, Windows software and HIMEM.SYS are excluded from the public checkout.
 
-## Start the PC
+[**Start the PC on GitHub Pages**](https://andeplane.github.io/win311-emulated-cpu/)
+
+## Run locally
 
 ```sh
 git clone https://github.com/andeplane/win311-emulated-cpu.git
@@ -71,6 +73,24 @@ WINDOWS_IMG=web/machine/drive.img.gz node test-machine.cjs http://127.0.0.1:3000
 ```
 
 The tests boot DOS, run MEM and reject a malformed image. The extended test loads Windows, pauses and resumes the CPU, opens Notepad with the PS/2 mouse, writes and exports a document, verifies persistence, reads it with DOS TYPE and restarts in Standard Mode. Screenshots go to `scratch/`.
+
+## Update GitHub Pages
+
+GitHub Pages serves the root of the `gh-pages` branch. After testing and pushing a change to `main`, a maintainer can publish the committed `web/` tree from the repository root.
+
+```sh
+git fetch origin main gh-pages
+git ls-tree -r --name-only origin/main:web
+```
+
+Check the list before publishing. It should include `machine/dos.img.gz` and exclude any local Windows images. The commands below use only files tracked in Git.
+
+```sh
+revision=$(git commit-tree origin/main:web -p origin/gh-pages -m "Publish browser PC from $(git rev-parse --short origin/main)")
+git push origin "$revision":refs/heads/gh-pages
+```
+
+Check the [Pages deployment](https://github.com/andeplane/win311-emulated-cpu/actions) and run `node test-machine.cjs https://andeplane.github.io/win311-emulated-cpu/machine/` after it completes.
 
 ## Sources and licenses
 
