@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Windows 3.1 · x86 PC</title>
     <link rel="icon" href="pc.svg" />
-    <link rel="stylesheet" href="machine.css" />
+    <link rel="stylesheet" href="machine.css?v=2" />
   </head>
   <body>
     <header>
@@ -42,7 +42,30 @@
       </button>
       <button id="help">Help</button>
     </header>
+    <section id="launcher" aria-label="Windows startup" hidden>
+      <button id="loadWindows" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M1 3h6l2 2h5v9H1Z" fill="#ffc040" stroke="black" />
+          <path d="M1 14l2-7h12l-2 7Z" fill="#ffea88" stroke="black" />
+          <path d="M3 8h11" stroke="white" />
+        </svg>
+        <span id="loadText">Load Windows</span>
+      </button>
+      <input type="file" id="windowsDisk" accept=".img,.gz" hidden />
+      <div id="loadHint" role="status">
+        Or drop <b>Windows31.img</b> or <b>.img.gz</b> anywhere on this page.
+        <span>Your disk stays in this browser.</span>
+      </div>
+      <a
+        id="instructions"
+        target="_blank"
+        rel="noopener"
+        href="https://github.com/andeplane/win311-emulated-cpu#run-windows"
+        >Disk help</a
+      >
+    </section>
     <main id="monitor">
+      <div id="dropHint" hidden>Drop a Windows disk to start</div>
       <div id="screen" tabindex="0" aria-label="Emulated x86 PC display">
         <div id="text"></div>
         <canvas style="display: none"></canvas>
@@ -82,7 +105,7 @@
         >
       </fieldset>
       <p id="dosHint" hidden>
-        Load a Windows disk under Files to enable both Windows modes.
+        Choose Load Windows on the main screen to enable both Windows modes.
       </p>
       <p id="details">SeaBIOS · x86 · 16 MB RAM · VGA · 32 MB IDE disk</p>
       <div class="actions">
@@ -115,7 +138,8 @@
       <h1>Windows 3.1 on an x86 PC</h1>
       <p>
         This computer starts in SeaBIOS, boots MS-DOS 4.00 from a FAT16 hard
-        disk. Use <b>Files</b> to load a Windows image built for this PC. Choose
+        disk. Choose <b>Load Windows</b> or drop a Windows disk image built for
+        this PC onto the page. The browser remembers it for next time. Choose
         <b>Machine</b> to change the boot mode.
       </p>
       <p>
@@ -139,6 +163,6 @@
     </dialog>
     <script src="libv86.js"></script>
     <script src="fat.js"></script>
-    <script src="machine.js"></script>
+    <script src="machine.js?v=2"></script>
   </body>
 </html>

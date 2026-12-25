@@ -255,3 +255,60 @@ hr {
   border-left: 10px solid currentColor;
   width: 0;
 }
+#launcher {
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 9px 14px;
+  background: navy;
+  color: white;
+  border-bottom: 1px solid black;
+}
+#loadWindows {
+  color: #080808;
+  flex: none;
+  font-weight: bold;
+  padding: 6px 14px;
+}
+#loadWindows svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+#loadHint {
+  flex: 1;
+  font-size: 14px;
+}
+#loadHint span {
+  color: #bbdfef;
+}
+#instructions {
+  color: white;
+  font-size: 14px;
+}
+#dropHint {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  z-index: 1;
+  pointer-events: none;
+  color: white;
+  background: #000080e6;
+  border: 3px dashed white;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+}
+@media (max-width: 650px) {
+  #launcher {
+    flex-wrap: wrap;
+    padding: 8px;
+    justify-content: space-between;
+  }
+  #loadHint {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
