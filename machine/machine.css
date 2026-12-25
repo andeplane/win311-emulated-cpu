@@ -1,0 +1,257 @@
+:root {
+  --panel: #c0c0c0;
+  --light: #fff;
+  --shadow: #808080;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #171d21;
+  color: #080808;
+  font:
+    15px/1.24 Tahoma,
+    Arial,
+    sans-serif;
+}
+header,
+footer,
+.actions,
+.identity,
+button,
+footer div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+header,
+footer {
+  padding: 7px 12px;
+  background: var(--panel);
+  flex-wrap: wrap;
+  border: 2px solid;
+  border-color: white gray gray white;
+}
+footer {
+  padding: 4px 8px;
+  gap: 4px;
+}
+footer div:not(.spacer) {
+  padding: 3px 8px;
+  border: 1px solid;
+  border-color: gray white white gray;
+  min-height: 28px;
+}
+.spacer {
+  flex: 1;
+}
+.identity {
+  padding-right: 17px;
+  margin-right: 7px;
+  border-right: 2px groove #eee;
+  white-space: nowrap;
+}
+.identity img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+button {
+  background: var(--panel);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 2px solid;
+  border-color: white gray gray white;
+  box-shadow: 1px 1px black;
+  justify-content: center;
+}
+button:active {
+  border-color: gray white white gray;
+  box-shadow: none;
+}
+button:hover {
+  background: #d1d1d1;
+}
+button:focus-visible {
+  outline: 1px dotted black;
+  outline-offset: -5px;
+}
+button:disabled {
+  color: #686868;
+  cursor: default;
+}
+button svg {
+  width: 16px;
+  height: 16px;
+}
+.triangle {
+  border: 5px solid transparent;
+  border-top-color: black;
+  transform: translateY(3px);
+}
+.symbol {
+  font: bold 14px Arial;
+  width: 13px;
+}
+footer button {
+  padding: 2px 9px;
+}
+i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  box-shadow: 1px 1px white;
+  background: #423e35;
+}
+#power i {
+  background: #0e0;
+}
+#power.idle i,
+#drive.busy i {
+  background: #ffb31c;
+}
+#speed {
+  display: inline-block;
+  min-width: 71px;
+  text-align: right;
+}
+main {
+  container-type: size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  background: #161e23;
+}
+#screen {
+  display: grid;
+  place-items: center;
+  outline: none;
+  overflow: hidden;
+  background: black;
+  position: relative;
+  width: min(100cqw, 133.333cqh);
+  aspect-ratio: 4/3;
+  touch-action: none;
+  cursor: none;
+  box-shadow: 0 0 0 2px #090e10;
+}
+#screen canvas {
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+}
+#text {
+  white-space: pre;
+  color: #eee;
+  font: 16px/16px monospace;
+  transform-origin: center;
+}
+#message {
+  position: absolute;
+  bottom: 5%;
+  color: white;
+  background: navy;
+  border: 1px solid white;
+  padding: 6px 15px;
+  pointer-events: none;
+}
+dialog {
+  max-width: min(490px, 95vw);
+  background: var(--panel);
+  border: 3px ridge #eee;
+  box-shadow: 3px 3px 0 #000;
+  padding: 0 15px 15px;
+  font: inherit;
+}
+dialog::backdrop {
+  background: #0007;
+}
+dialog h1 {
+  font: inherit;
+  color: white;
+  padding: 4px 8px;
+  text-align: center;
+  background: navy;
+  margin: 0 -15px 12px;
+}
+fieldset {
+  border: 2px groove #eee;
+}
+label {
+  display: block;
+  margin: 7px 0;
+  cursor: pointer;
+}
+select {
+  font: inherit;
+  background: white;
+  color: black;
+  width: 100%;
+  border: 2px inset #ddd;
+}
+.actions {
+  margin-top: 14px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+hr {
+  border: 1px inset;
+  margin: 15px 0;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 870px) {
+  footer .spec {
+    display: none;
+  }
+  .identity {
+    border: none;
+    padding: 0;
+  }
+  header {
+    padding: 5px;
+    gap: 5px;
+  }
+  button {
+    padding: 4px 7px;
+  }
+}
+@media (max-width: 690px) {
+  .identity,
+  .symbol,
+  button svg,
+  #drive {
+    display: none;
+  }
+  header,
+  footer {
+    justify-content: center;
+  }
+  .spacer {
+    display: none;
+  }
+  button,
+  footer button {
+    padding: 3px 5px;
+  }
+}
+.symbol {
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+.symbol.play {
+  border: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  width: 0;
+}
