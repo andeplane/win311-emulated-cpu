@@ -1,0 +1,13 @@
+/scratch/
+/source
+/native/
+/Win31.bin
+/Win31.cue
+/web/pc/
+/web/machine/drive.img.gz
+*.img
+*.zip
+*.bundle
+*.jsdos
+node_modules/
+__pycache__/

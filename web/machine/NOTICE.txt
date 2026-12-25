@@ -1,0 +1,23 @@
+Windows 3.1 on an emulated x86 PC
+
+The v86 x86 emulator runs locally in WebAssembly. No DOSBox runtime,
+server-side VM, Internet connection or external operating system service
+is used after the files load.
+
+v86 0.5.504, commit 77214eb3ef647e0558ad79258270e17490cd8c98
+https://github.com/copy/v86/tree/77214eb3ef647e0558ad79258270e17490cd8c98
+See LICENSE and FLOPPY-LICENSE.txt.
+
+SeaBIOS and VGA BIOS from the same v86 revision, built from SeaBIOS
+rel-1.16.2. See BIOS-LICENSE.txt and GPL-3.txt.
+https://github.com/coreboot/seabios/tree/rel-1.16.2
+https://github.com/copy/v86/tree/77214eb3ef647e0558ad79258270e17490cd8c98/bios
+
+MS-DOS 4.00 boot sector, IO.SYS, MSDOS.SYS, COMMAND.COM and utilities
+built from the IBM and Microsoft MIT release. See MS-DOS-LICENSE.txt.
+https://github.com/microsoft/MS-DOS/tree/2d04cacc5322951f187bb17e017c12920ac8ebe2/v4.0
+
+The public build includes MS-DOS. Windows and HIMEM.SYS are separate.
+The optional build scripts target the IBM Win-OS/2 CD, label 970720_0047.
+Original notices and rights apply to software you supply.
+https://archive.org/details/ibm-os2-v2.x-windows-3.1-source-code
