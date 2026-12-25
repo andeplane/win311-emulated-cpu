@@ -40,7 +40,7 @@ else
     printf '%s\r\n' 'FILES=60' 'BUFFERS=20' 'SHELL=C:\COMMAND.COM C:\ /E:1024 /P' >"$files/CONFIG.SYS"
     printf '%s\r\n' '@echo off' 'prompt $p$g' 'path C:\;C:\DOS' 'ver' \
         'echo Type DIR C:\DOS to see the installed tools.' \
-        'echo To start Windows, choose Files and load your Windows disk image.' \
+        'echo To start Windows, select Load Windows or drop your disk onto the page.' \
         'call C:\BOOT.BAT' >"$files/AUTOEXEC.BAT"
     printf '%s\r\n' 'CD \  ' >"$files/BOOT.BAT"
 fi

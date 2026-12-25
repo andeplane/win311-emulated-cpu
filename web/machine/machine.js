@@ -70,43 +70,97 @@ async function readImage(file) {
     if (!names.has(name)) throw Error("Missing " + name);
   return image;
 }
-$("importDisk").onchange = async (event) => {
-  const input = event.target;
-  const file = input.files[0];
-  if (!file) return;
-  input.disabled = true;
-  const status = $("importStatus");
-  status.textContent = "Checking disk…";
+// A clean DOS boot has no work to replace. Ask before discarding saved or
+// modified drives, including a drive saved by another tab.
+let importing = false,
+  written = false;
+async function loadDisk(file, fromFiles = false) {
+  if (!file || importing || $("save").disabled) return;
+  importing = true;
+  const panel = $("filePanel");
+  const input = fromFiles ? $("importDisk") : $("windowsDisk");
+  const status = fromFiles ? $("importStatus") : $("loadHint");
+  function report(text, timeout) {
+    if (fromFiles || !$("launcher").hidden) status.textContent = text;
+    else message(text, timeout);
+  }
+  input.disabled = $("loadWindows").disabled = true;
   try {
+    report("Checking disk…");
     const image = await readImage(file);
+    if (!fromFiles) {
+      if (!hasWindows(image))
+        throw Error("Choose a disk with Windows 3.1 installed.");
+      // An exported disk can be set to stop at the DOS prompt.
+      if (image.boot(null) === "dos") image.boot("enhanced");
+    }
+    await startup;
+    if (!db) throw Error("Allow browser storage and try again.");
+    const packed = await compress(image.buffer);
+    const saved = await store("get");
+    if (fromFiles && !panel.open) return;
     if (
-      !$("filePanel").open ||
+      (written || saved || fromFiles) &&
       !confirm(
         "Replace the current and saved C: drive with " +
           file.name +
-          "? Download the current disk first to keep your work.",
+          "? To keep your work, cancel and download the current drive under Files.",
       )
     ) {
-      status.textContent = "Disk unchanged.";
+      report("Disk unchanged.", 2500);
       return;
     }
-    status.textContent = "Saving disk…";
-    await store("put", await compress(image.buffer));
+    report("Saving disk and restarting…");
+    await store("put", packed);
     location.replace("./");
   } catch (e) {
-    status.textContent = "Could not load disk. " + e.message;
+    report(
+      "Could not load disk. " +
+        e.message +
+        " Use a compatible .img or .img.gz file.",
+      6500,
+    );
   } finally {
-    input.value = "";
-    input.disabled = false;
+    input.disabled = $("loadWindows").disabled = false;
+    importing = false;
   }
-};
+}
+for (const id of ["windowsDisk", "importDisk"]) {
+  $(id).onchange = (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    loadDisk(file, id === "importDisk");
+  };
+}
+$("loadWindows").onclick = () => $("windowsDisk").click();
+
+function draggingFiles(event) {
+  return event.dataTransfer.types.includes("Files");
+}
+window.addEventListener("dragover", (event) => {
+  if (!draggingFiles(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+  $("dropHint").hidden = !!document.querySelector("dialog[open]");
+});
+window.addEventListener("dragleave", (event) => {
+  if (!event.relatedTarget) $("dropHint").hidden = true;
+});
+window.addEventListener("drop", (event) => {
+  if (!draggingFiles(event)) return;
+  event.preventDefault();
+  $("dropHint").hidden = true;
+  const active = document.querySelector("dialog[open]");
+  if (active && active !== $("filePanel")) return;
+  loadDisk(event.dataTransfer.files[0], !!active);
+});
 async function start() {
   db = await database().catch(() => null);
   let saved = await store("get").catch(() => null);
   let stream;
   if (saved) stream = saved.stream();
   else {
-    const res = await fetch("dos.img.gz");
+    const res = await fetch("dos.img.gz?v=2");
     if (!res.ok) throw Error("Hard disk not found");
     stream = res.body;
   }
@@ -123,6 +177,15 @@ async function start() {
   mode = disk.boot(
     windows ? new URLSearchParams(location.search).get("mode") : "dos",
   );
+  $("launcher").hidden = mode !== "dos";
+  if (windows && mode === "dos") {
+    $("loadText").textContent = "Start Windows";
+    $("loadHint").textContent =
+      "Restart with Windows 3.1 from your saved disk.";
+    $("instructions").hidden = true;
+    $("loadWindows").disabled = true;
+    $("loadWindows").onclick = () => save("enhanced");
+  }
   document.querySelector('input[value="' + mode + '"]').checked = true;
   message("Starting BIOS…");
   pc = new V86({
@@ -139,6 +202,7 @@ async function start() {
   });
   pc.add_listener("emulator-ready", () => {
     loading = false;
+    $("loadWindows").disabled = importing;
     $("state").textContent = "SeaBIOS";
     message("");
     screenCanvas.focus();
@@ -151,6 +215,7 @@ async function start() {
         : modes[mode]
       : "MS-DOS 4.00";
     $("vga").textContent = (bpp ? "VGA " : "Text ") + w + " × " + h;
+    if (windows) $("launcher").hidden = ready || mode !== "dos";
     if (!ready) {
       x = 320;
       y = 240;
@@ -163,7 +228,10 @@ async function start() {
     led = setTimeout(() => $("drive").classList.remove("busy"), 110);
   }
   pc.add_listener("ide-read-end", flash);
-  pc.add_listener("ide-write-end", flash);
+  pc.add_listener("ide-write-end", () => {
+    written = true;
+    flash();
+  });
   let prev = 0,
     time = performance.now();
   setInterval(() => {
@@ -185,7 +253,7 @@ async function snapshot() {
   }
 }
 async function save(next) {
-  if (loading) return;
+  if (loading || importing || $("save").disabled) return;
   $("save").disabled = $("restart").disabled = true;
   try {
     const copy = new DosDisk(await snapshot());
@@ -247,7 +315,7 @@ $("get").onclick = () => {
   if (file) download(file.name.split("\\").at(-1), disk.read(file));
 };
 function openPanel(id) {
-  if (loading) return;
+  if (loading || importing) return;
   pc.keyboard_set_enabled(false);
   $(id).showModal();
 }
@@ -370,7 +438,7 @@ $("sync").onclick = () => {
   );
   pump();
 };
-start().catch((e) => {
+const startup = start().catch((e) => {
   message("PC startup failed. " + e.message);
   $("machine").onclick = () => $("machinePanel").showModal();
   $("restart").disabled = true;

@@ -75,21 +75,45 @@ const url = process.argv[2] || "http://localhost:3000/machine/";
       ),
     );
     console.log("Public DOS image booted and MEM ran");
+    const load = page.getByRole("button", { name: "Load Windows" });
+    await load.waitFor();
+    const transfer = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      data.items.add(new File(["invalid"], "bad.img"));
+      return data;
+    });
+    await page.dispatchEvent("#screen", "dragover", { dataTransfer: transfer });
+    assert(await page.locator("#dropHint").isVisible());
+    await page.dispatchEvent("#screen", "drop", { dataTransfer: transfer });
+    await page
+      .locator("#loadHint")
+      .filter({ hasText: /Wrong disk size/ })
+      .waitFor({ timeout: 4000 });
+    assert(await page.locator("#dropHint").isHidden());
+    await transfer.dispose();
     await page.click("#files");
     await page.setInputFiles("#importDisk", {
       name: "bad.img",
       mimeType: "application/octet-stream",
       buffer: Buffer.alloc(128),
     });
-    await page.getByText(/Wrong disk size/).waitFor({ timeout: 3000 });
+    await page
+      .locator("#importStatus")
+      .filter({ hasText: /Wrong disk size/ })
+      .waitFor({ timeout: 3000 });
     assert.deepEqual(errors, []);
     if (!process.env.WINDOWS_IMG) return;
-    page.once("dialog", (d) => d.accept());
+    await page.click("#filePanel [data-dismiss]");
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      load.click(),
+    ]);
     await Promise.all([
       page.waitForEvent("load", { timeout: 15000 }),
-      page.setInputFiles("#importDisk", process.env.WINDOWS_IMG),
+      chooser.setFiles(process.env.WINDOWS_IMG),
     ]);
     await windows();
+    assert(await page.locator("#launcher").isHidden());
     await shot("desktop");
     await page.click("#pause");
     await page.waitForFunction(() => paused);
@@ -133,6 +157,7 @@ const url = process.argv[2] || "http://localhost:3000/machine/";
     console.log("Saved disk restored and file exported");
     await restart("dos");
     await wait(5200);
+    await page.getByRole("button", { name: "Start Windows" }).waitFor();
     await shot("dos");
     await verify();
     await page.keyboard.type("type windows\\demo.txt", { delay: 60 });

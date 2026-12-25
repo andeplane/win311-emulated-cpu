@@ -20,9 +20,11 @@ Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) in a current desktop brows
 
 ## Run Windows
 
-1. Open **Files** and choose a local `.img` or `.img.gz` built or exported by this project. The loader expects the project's FAT16 layout and eight-byte `BOOT.BAT`. Retail floppies, ISO files and arbitrary hard disks won't load.
-2. Confirm replacement of drive C. The image stays in your browser. **Download .img** first if you need a backup of the current drive.
-3. Use **Machine** to choose 386 Enhanced Mode, Standard Mode or the DOS prompt. You can also type `WIN /3` or `WIN /S` in DOS with the Windows disk installed.
+1. Open [the PC](https://andeplane.github.io/win311-emulated-cpu/) and click **Load Windows** or drop your `Windows31.img` or `.img.gz` onto the page. Compressed images work as downloaded.
+2. Windows starts automatically. This browser remembers the disk for future visits. If drive C already contains work, the PC asks before replacing it. Use **Files → Download .img** first for a backup.
+3. Use **Machine** to choose 386 Enhanced Mode, Standard Mode or the DOS prompt. Choose **Start Windows** to return from a DOS boot with Windows already installed.
+
+**Need a disk?** Use a Windows drive exported by this project or [build one from your source CD](#windows-31). The loader expects the project's FAT16 layout and eight-byte `BOOT.BAT`. Retail floppies, ISO files and arbitrary hard disks won't load. The image stays local to your browser.
 
 Double-click an icon to launch a program. Click the display for audio and keyboard focus. Use **Sync mouse** if the guest pointer drifts. **Pause** stops the virtual CPU while the page remains open.
 
@@ -57,7 +59,7 @@ python3 disk.py
 bash machine/build.sh windows
 ```
 
-Load `scratch/pcbuild/drive.img` or `web/machine/drive.img.gz` under **Files**. Each disk build replaces the raw image. Keep the Windows outputs private when serving or copying the web directory.
+Load `scratch/pcbuild/drive.img` or `web/machine/drive.img.gz` with **Load Windows**. Each disk build replaces the raw image. Keep the Windows outputs private when serving or copying the web directory.
 
 The scripts compile the retail 386 kernel, Clock, Calculator and other desktop components using the CD toolchain. They stage files under `scratch/drive`, assemble WIN.COM, check Win16 imports and package the desktop with drivers, fonts and Help files. Some components, including HIMEM.SYS, come prebuilt from the CD. Calculator uses alternate floating-point support because WIN87EM.DLL was missing. The build selects BIOS disk access and disables paging. It doesn't reproduce every feature of a retail distribution.
 
